@@ -24,8 +24,8 @@ A responsive portfolio and e-commerce website designed and developed from scratc
 
 ## Live Site
 
-[View live website]https://shanellemokaya-wq.github.io/artportfolio/work.html
+https://shanellemokaya-wq.github.io/artportfolio/work.html
 
 ## About the Project
 
-I built this project independently from initial design through deployment while learning web development. The site is used as my live artist portfolio and e-commerce store and has processed real customer transactions.
+I built this project from initial design through deployment while learning web development. The site is used as my live artist portfolio and e-commerce store and has processed real customer transactions.
