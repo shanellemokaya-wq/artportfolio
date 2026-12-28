@@ -7,6 +7,14 @@
 
     <title>Shanelle Mokaya — Paintings</title>
     <link rel="stylesheet" href="style.css?v=20261111">
+    <script>
+        // Prevent a flash of stacked images while the layout script loads.
+        document.documentElement.classList.add("layout-pending");
+        window.addEventListener("load", () => document.documentElement.classList.remove("layout-pending"));
+    </script>
+    <style>
+        .layout-pending .gallery { visibility: hidden; }
+    </style>
 </head>
     <body> 
       <nav>
@@ -33,46 +41,76 @@
               data-viewer="images/betweenusboth.jpg">
 
     <div class="diptych-images">
-        <img src="images/red_left.jpg" alt="Left panel of [keep this between us]">
-        <img src="images/red_right.jpg" alt="Right panel of [keep this between us]">
+        <img src="images/thumbs/red_left-1000.webp"
+                 srcset="images/thumbs/red_left-480.webp 480w, images/thumbs/red_left-1000.webp 1000w"
+                 sizes="34vw" width="4283" height="3345" style="aspect-ratio: 4283 / 3345" decoding="async"
+                 data-original="images/red_left.jpg" alt="Left panel of [keep this between us]">
+        <img src="images/thumbs/red_right-1000.webp"
+                 srcset="images/thumbs/red_right-480.webp 480w, images/thumbs/red_right-1000.webp 1000w"
+                 sizes="34vw" width="4283" height="3345" style="aspect-ratio: 4283 / 3345" decoding="async"
+                 data-original="images/red_right.jpg" alt="Right panel of [keep this between us]">
     </div>
 
     <h3>'Keep This Between Us'</h3>
 
 </div>
  <div class="painting" data-medium="Oil on canvas" data-year="2024">
-            <img src="images/decay.jpg" >
+            <img src="images/thumbs/decay-1000.webp"
+                 srcset="images/thumbs/decay-480.webp 480w, images/thumbs/decay-1000.webp 1000w"
+                 sizes="34vw" width="2598" height="2884" style="aspect-ratio: 2598 / 2884" decoding="async"
+                 data-original="images/decay.jpg" >
             <h3>'Built and Broken' </h3>
         </div>
         <div class="painting" data-medium="Oil on canvas" data-year="2025">
-            <img src="images/sikiliza.jpg" >
+            <img src="images/thumbs/sikiliza-1000.webp"
+                 srcset="images/thumbs/sikiliza-480.webp 480w, images/thumbs/sikiliza-1000.webp 1000w"
+                 sizes="34vw" width="2948" height="4431" style="aspect-ratio: 2948 / 4431" decoding="async"
+                 data-original="images/sikiliza.jpg" >
             <h3>'Sikiliza'</h3>
         </div>
         <div class="painting" data-medium="Oil on canvas" data-year="2025">
-            <img src="images/flames.jpg" >
+            <img src="images/thumbs/flames-1000.webp"
+                 srcset="images/thumbs/flames-480.webp 480w, images/thumbs/flames-1000.webp 1000w"
+                 sizes="34vw" width="2067" height="2791" style="aspect-ratio: 2067 / 2791" decoding="async"
+                 data-original="images/flames.jpg" >
             <h3>'Soulful Catharsis'</h3>
         </div>
         <div class="painting" data-medium="Oil on canvas" data-year="2025">
-            <img src="images/flowers.jpg" >
+            <img src="images/thumbs/flowers-1000.webp"
+                 srcset="images/thumbs/flowers-480.webp 480w, images/thumbs/flowers-1000.webp 1000w"
+                 sizes="34vw" width="3415" height="5384" style="aspect-ratio: 3415 / 5384" decoding="async"
+                 data-original="images/flowers.jpg" >
             <h3>'Beauty in Chaos'</h3>
         </div>
 
         <div class="painting span-2" data-medium="Gouache and coloured pencils on paper" data-year="2026">
-            <img src="images/laceflowers.jpg" >
+            <img src="images/thumbs/laceflowers-1000.webp"
+                 srcset="images/thumbs/laceflowers-480.webp 480w, images/thumbs/laceflowers-1000.webp 1000w"
+                 sizes="67vw" width="4779" height="3352" style="aspect-ratio: 4779 / 3352" decoding="async"
+                 data-original="images/laceflowers.jpg" >
             <h3>'Held too Close'</h3>
          </div>
         
         <div class="painting" data-medium="Gouache and coloured pencils on paper" data-year="2026">
-            <img src="images/resonance.jpg" >
+            <img src="images/thumbs/resonance-1000.webp"
+                 srcset="images/thumbs/resonance-480.webp 480w, images/thumbs/resonance-1000.webp 1000w"
+                 sizes="34vw" width="2753" height="3641" style="aspect-ratio: 2753 / 3641" decoding="async"
+                 data-original="images/resonance.jpg" >
             <h3>'Resonance'</h3>
         </div>
     
           <div class="painting" data-medium="Oil on canvas" data-year="2026">
-            <img src="images/water.jpg" >
+            <img src="images/thumbs/water-1000.webp"
+                 srcset="images/thumbs/water-480.webp 480w, images/thumbs/water-1000.webp 1000w"
+                 sizes="34vw" width="3705" height="4676" style="aspect-ratio: 3705 / 4676" decoding="async"
+                 data-original="images/water.jpg" >
             <h3>'What the Water Remembers'</h3>
         </div>
          <div class="painting" data-medium= "Oil on canvas" data-year="2026">
-            <img src="images/pomegranate.jpg">  
+            <img src="images/thumbs/pomegranate-1000.webp"
+                 srcset="images/thumbs/pomegranate-480.webp 480w, images/thumbs/pomegranate-1000.webp 1000w"
+                 sizes="34vw" width="3250" height="4098" style="aspect-ratio: 3250 / 4098" decoding="async"
+                 data-original="images/pomegranate.jpg">  
             <h3>'More than Enough'</h3>
             </div>  
 
@@ -96,7 +134,7 @@
     <footer class="site-footer">
     <p>© 2026 Shanelle Mokaya. All rights reserved.</p>
 </footer>
-    <script src="script.js?v=20261111"></script>
+    <script src="script.js?v=thumbs1"></script>
 </body>
 
 </html>

@@ -34,7 +34,7 @@ paintings.forEach(function (painting) {
         const medium = painting.dataset.medium;
         const year = painting.dataset.year;
 
-       const viewerSource = painting.dataset.viewer || image.src;
+       const viewerSource = painting.dataset.viewer || image.dataset.original || image.src;
 
 viewerImage.src = viewerSource;
 
@@ -209,7 +209,38 @@ paintings.forEach(function (painting) {
         });
 gallery.style.height=(Math.max(...columnHeights)-gap) + "px";
     }
-window.addEventListener("load", arrangeGallery);
+// Keep each card in place until all its images (including both panels) are ready.
+async function revealArtwork(card) {
+    card.style.opacity = "0";
+    const images = Array.from(card.querySelectorAll("img"));
+    await Promise.all(images.map(async image => {
+        try {
+            await image.decode();
+        } catch {
+            if (image.dataset.original && !image.naturalWidth) {
+                image.removeAttribute("srcset");
+                image.src = image.dataset.original;
+                try { await image.decode(); } catch { /* Show the alt text. */ }
+            }
+        }
+    }));
+    card.style.opacity = "";
+    if (card.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
+    }
+}
+
+const artGrid = document.querySelector(".gallery");
+if (artGrid) {
+    arrangeGallery();
+    paintings.forEach(revealArtwork);
+    document.documentElement.classList.remove("layout-pending");
+    if ("ResizeObserver" in window) {
+        const observer = new ResizeObserver(arrangeGallery);
+        paintings.forEach(card => observer.observe(card));
+    }
+    window.addEventListener("resize", arrangeGallery);
+}
 const menuToggle = document.querySelector(".menu-toggle");
 const navLinks = document.querySelector(".navlinks");
 
