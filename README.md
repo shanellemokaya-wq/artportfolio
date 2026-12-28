@@ -24,7 +24,7 @@ A responsive portfolio and e-commerce website designed and developed from scratc
 
 ## Live Site
 
-[View live website](YOUR-LIVE-SITE-LINK)
+[View live website]https://shanellemokaya-wq.github.io/artportfolio/work.html
 
 ## About the Project
 
