@@ -36,9 +36,22 @@
         </div>
       </nav>  
         <section class="hero">
-            <img class="hero-image"
-            src="images/flowers.jpg"
-             alt="Beauty-in-Chaos " >  
+            <picture>
+                <source media="(max-width: 700px)" srcset="images/hero-mobile.webp" type="image/webp">
+                <source srcset="images/hero-desktop.webp" type="image/webp">
+                <img class="hero-image" src="images/flowers.jpg" alt="Beauty in Chaos"
+                     width="3415" height="5384" fetchpriority="high"
+                     onerror="this.onerror=null; this.closest('picture').querySelectorAll('source').forEach(source => source.remove()); this.src='images/flowers.jpg';">
+            </picture>
+            <script>
+                const heroArt = document.querySelector(".hero-image");
+                if (!heroArt.complete) {
+                    heroArt.style.opacity = "0";
+                    const revealHero = () => { heroArt.style.opacity = ""; };
+                    heroArt.addEventListener("load", revealHero, { once: true });
+                    heroArt.addEventListener("error", revealHero, { once: true });
+                }
+            </script>  
         <div class="hero-text">
         <h1>SHANELLE MOKAYA</h1> 
         </div>
