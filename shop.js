@@ -208,6 +208,92 @@ cartClose.addEventListener("click", function () {
 });
 
 
+// Keep each card in place until all its images (including both panels) are ready.
+async function revealArtwork(card) {
+    card.style.visibility = "hidden";
+    const images = Array.from(card.querySelectorAll("img"));
+    await Promise.all(images.map(async image => {
+        try {
+            await image.decode();
+        } catch {
+            if (image.dataset.original && !image.naturalWidth) {
+                image.removeAttribute("srcset");
+                image.src = image.dataset.original;
+                try { await image.decode(); } catch { /* Show the alt text. */ }
+            }
+        }
+    }));
+    card.style.visibility = "";
+    if (card.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
+    }
+}
+
+const previewDimensions = {
+    "images/betweenusboth.jpg": [
+        5172,
+        2047
+    ],
+    "images/decay.jpg": [
+        2598,
+        2884
+    ],
+    "images/flames.jpg": [
+        2067,
+        2791
+    ],
+    "images/flowers.jpg": [
+        3415,
+        5384
+    ],
+    "images/laceflowers.jpg": [
+        4779,
+        3352
+    ],
+    "images/pomegranate.jpg": [
+        3250,
+        4098
+    ],
+    "images/resonance.jpg": [
+        2753,
+        3641
+    ],
+    "images/sikiliza.jpg": [
+        2948,
+        4431
+    ],
+    "images/water.jpg": [
+        3705,
+        4676
+    ]
+};
+
+function shopPreview(product) {
+    const dimensions = previewDimensions[product.image];
+    if (!dimensions) return `<img src="${product.image}" alt="${product.title}">`;
+    const [width, height] = dimensions;
+    const base = product.image.replace("images/", "images/thumbs/").replace(".jpg", "");
+    return `<img src="${base}-1000.webp"
+                srcset="${base}-480.webp 480w, ${base}-1000.webp 1000w"
+                sizes="(max-width: 600px) 50vw, 34vw"
+                width="${width}" height="${height}" style="aspect-ratio: ${width} / ${height}" decoding="async"
+                data-original="${product.image}" alt="${product.title}">`;
+}
+
+let activeShopImage;
+async function showShopArtwork(target, thumbnail, original) {
+    const full = new Image();
+    activeShopImage = full;
+    target.src = thumbnail.currentSrc || thumbnail.src;
+    full.src = original;
+    try {
+        await full.decode();
+        if (activeShopImage === full) target.src = original;
+    } catch {
+        // The already visible thumbnail remains available.
+    }
+}
+
 if (shopGrid) {
 
     shopProducts.forEach(function (product) {
@@ -220,12 +306,13 @@ if (shopGrid) {
     ?? priceFamilies[product.collection].canvas.small;
 
         shopItem.innerHTML = `
-            <img src="${product.image}" alt="${product.title}">
+            ${shopPreview(product)}
             <h2>${product.title}</h2>
             <p class="shop-price">From £${startingPrice}</p>
         `;
 
         shopGrid.appendChild(shopItem);
+        revealArtwork(shopItem);
         shopItem.addEventListener("click", function () {
             currentProduct = product;
             if (currentProduct.ratio !== "diptych") {
@@ -243,7 +330,7 @@ if (shopGrid) {
             const viewerImage = document.querySelector(".shop-viewer-image img");
             const viewerTitle = document.querySelector(".shop-viewer-title");
 
-            viewerImage.src = product.image;
+            showShopArtwork(viewerImage, shopItem.querySelector("img"), product.image);
             viewerImage.alt = product.title;
             viewerTitle.textContent = product.title;
 
@@ -544,7 +631,7 @@ const checkoutParams = new URLSearchParams(window.location.search);
 const checkoutStatus = checkoutParams.get("checkout");
 
 if (checkoutStatus === "success") {
-    cart = [];
+    cart.length = 0;
     renderCart();
 
     alert("Thank you! Your order has been received.");

@@ -25,37 +25,60 @@ viewWorkLink.addEventListener("click", function (event) {
 });
 }
 
-paintings.forEach(function (painting) {
+let activeImage;
+let hintTimer;
+let zoomReady = false;
 
-    painting.addEventListener("click", function () {
-
-        const image = painting.querySelector("img");
-        const title = painting.querySelector("h3");
-        const medium = painting.dataset.medium;
-        const year = painting.dataset.year;
-
-       const viewerSource = painting.dataset.viewer || image.dataset.original || image.src;
-
-viewerImage.src = viewerSource;
-
-magnifier.style.backgroundImage =
-    `url("${viewerSource}")`;
-        
-
-        viewerTitle.textContent = title.textContent;
-        viewerMedium.textContent = medium;
-        viewerYear.textContent = year;
-
-        viewer.classList.add("open");
-if (magnifierHint && window.innerWidth <= 600) {
-    magnifierHint.classList.add("show");
-
-    setTimeout(function () {
-        magnifierHint.classList.remove("show");
-    }, 3000);
+function resetZoom() {
+    activeImage = null;
+    zoomReady = false;
+    clearTimeout(hintTimer);
+    magnifierHint?.classList.remove("show");
+    magnifier.classList.remove("touch-active");
+    magnifier.style.display = "none";
+    magnifier.style.backgroundImage = "";
+    viewerImageContainer.style.cursor = "auto";
 }
-    });
 
+paintings.forEach(function (painting) {
+    painting.addEventListener("click", async function () {
+        resetZoom();
+        const image = painting.querySelector("img");
+        const title = painting.querySelector("h3").textContent;
+        const original = painting.dataset.viewer || image.dataset.original || image.src;
+        // The diptych uses one combined preview instead of a single panel.
+        const preview = painting.dataset.viewer
+            ? original.replace("images/", "images/thumbs/").replace(".jpg", "-1000.webp")
+            : image.currentSrc || image.src;
+        viewerImage.alt = title.trim();
+        viewerImage.src = preview;
+        viewerTitle.textContent = title;
+        viewerMedium.textContent = painting.dataset.medium;
+        viewerYear.textContent = painting.dataset.year;
+        viewer.classList.add("open");
+
+        const full = new Image();
+        activeImage = full;
+        full.src = original;
+        try {
+            await full.decode();
+            if (activeImage !== full) return;
+            viewerImage.src = original;
+            await viewerImage.decode();
+        } catch {
+            if (activeImage === full) viewerImage.src = preview;
+            return;
+        }
+        if (activeImage !== full) return;
+        magnifier.style.backgroundImage = `url("${original}")`;
+        magnifier.style.display = "";
+        viewerImageContainer.style.cursor = "";
+        zoomReady = true;
+        if (magnifierHint && window.innerWidth <= 600) {
+            magnifierHint.classList.add("show");
+            hintTimer = setTimeout(() => magnifierHint.classList.remove("show"), 3000);
+        }
+    });
 });
 
 if (viewerImageContainer && magnifier) {
@@ -86,6 +109,7 @@ if (viewerImageContainer && magnifier) {
 if (viewerImageContainer && magnifier) {
 
     function moveTouchMagnifier(event) {
+        if (!zoomReady) return;
         const touch = event.touches[0];
 
         if (!touch) return;
@@ -119,6 +143,7 @@ if (viewerImageContainer && magnifier) {
     }, { passive: true });
 
     viewerImageContainer.addEventListener("touchmove", function (event) {
+        if (!zoomReady) return;
         event.preventDefault();
         moveTouchMagnifier(event);
     }, { passive: false });
@@ -139,6 +164,7 @@ if (viewerImageContainer && magnifier) {
 if (closeButton && viewer) {
 
     closeButton.addEventListener("click", function () {
+        resetZoom();
         viewer.classList.remove("open");
     });
 
@@ -211,7 +237,7 @@ gallery.style.height=(Math.max(...columnHeights)-gap) + "px";
     }
 // Keep each card in place until all its images (including both panels) are ready.
 async function revealArtwork(card) {
-    card.style.opacity = "0";
+    card.style.visibility = "hidden";
     const images = Array.from(card.querySelectorAll("img"));
     await Promise.all(images.map(async image => {
         try {
@@ -224,7 +250,7 @@ async function revealArtwork(card) {
             }
         }
     }));
-    card.style.opacity = "";
+    card.style.visibility = "";
     if (card.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
     }
