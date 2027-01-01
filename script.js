@@ -57,6 +57,16 @@ paintings.forEach(function (painting) {
         viewerYear.textContent = painting.dataset.year;
         viewer.classList.add("open");
 
+        // Zoom immediately, then upgrade the lens without interrupting a drag.
+        magnifier.style.backgroundImage = `url("${preview}")`;
+        magnifier.style.display = "";
+        viewerImageContainer.style.cursor = "";
+        zoomReady = true;
+        if (magnifierHint && window.innerWidth <= 600) {
+            magnifierHint.classList.add("show");
+            hintTimer = setTimeout(() => magnifierHint.classList.remove("show"), 3000);
+        }
+
         const full = new Image();
         activeImage = full;
         full.src = original;
@@ -71,13 +81,6 @@ paintings.forEach(function (painting) {
         }
         if (activeImage !== full) return;
         magnifier.style.backgroundImage = `url("${original}")`;
-        magnifier.style.display = "";
-        viewerImageContainer.style.cursor = "";
-        zoomReady = true;
-        if (magnifierHint && window.innerWidth <= 600) {
-            magnifierHint.classList.add("show");
-            hintTimer = setTimeout(() => magnifierHint.classList.remove("show"), 3000);
-        }
     });
 });
 
